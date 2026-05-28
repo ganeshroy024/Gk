@@ -14,6 +14,7 @@ captures/
 .cxx/
 *.aab
 *.apk
+!GK-2000-Questions.apk
 output-metadata.json
 
 # IntelliJ
