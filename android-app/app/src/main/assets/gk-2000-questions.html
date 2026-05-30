@@ -185,6 +185,81 @@ footer {
 }
 
 @media print { body{background:#fff;padding:0} .container{box-shadow:none} .qblock{page-break-inside:avoid} }
+
+/* Toolbar */
+.toolbar {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 10001;
+  display: flex;
+  gap: 8px;
+}
+.toolbar-btn {
+  background: #ffffff;
+  border: 2px solid #4a90d9;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  font-size: 18px;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.toolbar-btn:active { transform: scale(0.9); }
+
+/* Dark Mode */
+body.dark-mode { background: #1a1a2e !important; color: #e0e0e0 !important; }
+body.dark-mode .container { background: #16213e !important; }
+body.dark-mode header { background: linear-gradient(135deg, #0f3460, #16213e) !important; }
+body.dark-mode section { border-bottom-color: #2a2a4a !important; }
+body.dark-mode section h2.section-title { background: linear-gradient(90deg, #0f3460, #533483) !important; }
+body.dark-mode .qblock { background: #1e2a4a !important; box-shadow: 0 2px 8px rgba(0,0,0,0.3) !important; }
+body.dark-mode .qblock:nth-child(4n+1) { background: #1a2e3e !important; }
+body.dark-mode .qblock:nth-child(4n+2) { background: #2a1e3e !important; }
+body.dark-mode .qblock:nth-child(4n+3) { background: #1e2e2a !important; }
+body.dark-mode .qblock:nth-child(4n+4) { background: #2e2a1e !important; }
+body.dark-mode .qblock .q { color: #e8e8e8 !important; }
+body.dark-mode .qblock .a { color: #ff6b6b !important; }
+body.dark-mode .qblock .a .lbl { background: #2a2a4a !important; color: #ff6b6b !important; border-color: #ff6b6b !important; }
+body.dark-mode .qblock .a .ans { color: #ff6b6b !important; }
+body.dark-mode .qblock .ex { background: #0f1a2e !important; color: #b0b0b0 !important; border-left-color: #4a90d9 !important; }
+body.dark-mode .qblock .ex .lbl { color: #64b5f6 !important; }
+body.dark-mode .qblock .q .qnum { background: #533483 !important; }
+body.dark-mode footer { background: #0f0f1a !important; }
+body.dark-mode .toolbar-btn { background: #2a2a4a !important; border-color: #533483 !important; }
+body.dark-mode .side-nav { background: #0f0f1a !important; }
+body.dark-mode .side-nav-header { background: #1a1a2e !important; }
+body.dark-mode .side-nav ul li a { color: #b0b0b0 !important; }
+body.dark-mode .side-nav ul li a:hover { color: #ffd700 !important; }
+body.dark-mode .hamburger-btn { background: #533483 !important; }
+body.dark-mode .back-to-top { background: #533483 !important; }
+
+/* Reading Mode */
+body.reading-mode { background: #f5f0e8 !important; }
+body.reading-mode .container { background: #fdf8f0 !important; max-width: 900px !important; }
+body.reading-mode .qblock { 
+  font-size: 1.1em !important; 
+  line-height: 2.1 !important; 
+  padding: 18px 22px !important; 
+  margin-bottom: 22px !important;
+  background: #fdf8f0 !important;
+  border-left-width: 4px !important;
+  box-shadow: none !important;
+  border-bottom: 1px solid #e8e0d4 !important;
+  border-radius: 0 !important;
+}
+body.reading-mode .qblock:nth-child(4n+1),
+body.reading-mode .qblock:nth-child(4n+2),
+body.reading-mode .qblock:nth-child(4n+3),
+body.reading-mode .qblock:nth-child(4n+4) { background: #fdf8f0 !important; }
+body.reading-mode .qblock .q { font-size: 1.05em !important; }
+body.reading-mode .qblock .ex { font-size: 1em !important; line-height: 2 !important; }
+body.reading-mode header { padding: 30px 15px !important; }
+body.reading-mode header h1 { font-size: 2em !important; }
+body.reading-mode .toolbar-btn { background: #f5f0e8 !important; border-color: #c4a882 !important; }
 </style>
 </head>
 <body>
@@ -2277,7 +2352,34 @@ footer {
 </footer>
 </div>
 
+<div class="toolbar" id="toolbar">
+  <button class="toolbar-btn" onclick="toggleReading()" title="Reading Mode">📖</button>
+  <button class="toolbar-btn" onclick="toggleDark()" title="Dark Mode">🌙</button>
+  <button class="toolbar-btn" onclick="saveBookmark()" title="Bookmark">🔖</button>
+</div>
+
 <script>
+function toggleDark() {
+  document.body.classList.toggle('dark-mode');
+  document.body.classList.remove('reading-mode');
+  var isDark = document.body.classList.contains('dark-mode');
+  try { Android.saveSetting('darkMode', isDark ? '1' : '0'); } catch(e) {}
+}
+function toggleReading() {
+  document.body.classList.toggle('reading-mode');
+  document.body.classList.remove('dark-mode');
+  var isReading = document.body.classList.contains('reading-mode');
+  try { Android.saveSetting('readingMode', isReading ? '1' : '0'); } catch(e) {}
+}
+function saveBookmark() {
+  var pos = window.pageYOffset || document.documentElement.scrollTop;
+  try { 
+    Android.saveBookmark(pos.toString());
+    alert('বুকমার্ক সেভ হয়েছে! ✓');
+  } catch(e) {
+    alert('বুকমার্ক সেভ হয়েছে!');
+  }
+}
 function openNav() {
   document.getElementById('sidenav').classList.add('active');
   document.getElementById('overlay').classList.add('active');
@@ -2286,6 +2388,20 @@ function closeNav() {
   document.getElementById('sidenav').classList.remove('active');
   document.getElementById('overlay').classList.remove('active');
 }
+
+// On load: restore settings
+window.addEventListener('load', function() {
+  try {
+    var dark = Android.getSetting('darkMode');
+    if (dark === '1') document.body.classList.add('dark-mode');
+    var reading = Android.getSetting('readingMode');
+    if (reading === '1') document.body.classList.add('reading-mode');
+    var bookmark = Android.getBookmark();
+    if (bookmark && parseInt(bookmark) > 0) {
+      setTimeout(function() { window.scrollTo(0, parseInt(bookmark)); }, 500);
+    }
+  } catch(e) {}
+});
 </script>
 </body>
 </html>
